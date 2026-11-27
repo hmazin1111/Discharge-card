@@ -74,7 +74,7 @@ main{display:block;padding:0}.paper{overflow:visible}
 <header>
   <h1>Discharge Summary &nbsp;|&nbsp; ملخص الخروج</h1>
   <p class="note">نسخة تجريبية: البيانات تبقى في هذه الصفحة فقط ولا تُحفظ ولا تُرسل. لا تدخل بيانات مرضى حقيقية قبل ربط سيرفر المستشفى.</p>
-  <div class="bar"><button class="primary" id="save">حفظ Word</button><button id="clear">مسح النموذج</button></div>
+  <div class="bar"><button class="primary" id="save">حفظ Word</button><button class="primary" id="share">مشاركة / Drive</button><button id="clear">مسح النموذج</button></div>
   <p id="req" style="color:#c0392b;font-size:13px;margin:8px 0 0"></p>
 </header>
 <main>
@@ -211,7 +211,7 @@ $("save").addEventListener("click",function(){
  var msg="الحفظ غير متاح هنا.";
  
  
- Promise.resolve({save:function(o){var a=document.createElement("a");a.href=URL.createObjectURL(o.data);a.download=o.filename;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);return Promise.resolve()}}).then(function(d){
+ Promise.resolve({save:function(o){if(window.__share){window.__share=false;try{var fl=new File([o.data],o.filename,{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});if(navigator.canShare&&navigator.canShare({files:[fl]}))return navigator.share({files:[fl]}).catch(function(){})}catch(e){}}var a=document.createElement("a");a.href=URL.createObjectURL(o.data);a.download=o.filename;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);return Promise.resolve()}}).then(function(d){
   if(!d){alert(msg);return}
   var cl=function(x){return String(x||"").replace(/[\\/:*?"<>|]+/g," ").replace(/\s+/g," ").trim()};var pn=cl(F.name).split(" ").slice(0,2).join(" "),dn=cl(F.cons).replace(/^dr\.?\s*/i,"").split(" ")[0];if(dn)dn="Dr. "+dn;var n=[pn,dn,cl(F.proc)].filter(Boolean).join(" - ")||"discharge-summary";
   var css=document.querySelector("style").textContent;
@@ -241,6 +241,7 @@ ASST.forEach(function(n){var b=document.createElement("button");b.type="button";
 $("asstbtn").addEventListener("click",function(e){e.stopPropagation();ao.hidden=!ao.hidden});
 document.addEventListener("click",function(e){if(!e.target.closest(".combo"))ao.hidden=true});
 $("ageu").addEventListener("change",function(){var a=$("form").querySelector('[data-f="age"]').value;F.age=a?a+" "+$("ageu").value:"";sheet()});
+$("share").addEventListener("click",function(){window.__share=true;setTimeout(function(){window.__share=false},10000);$("save").click()});
 collect();sheet();
 })();
 </script>
